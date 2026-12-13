@@ -6,6 +6,9 @@ dist
 **/dist
 data
 ts-state
+caddy-data
+caddy-config
+auth.env
 secrets
 .env
 .env.*

@@ -1,14 +1,18 @@
 name: shapeshifter
 
-# Runs bot + dashboard + Tailscale entirely in Docker.
-# Host networking is used so the dashboard can reach the bot API on 127.0.0.1
-# and Tailscale Serve can proxy to the dashboard — nothing is published to
-# the LAN/WAN (both app ports bind to 127.0.0.1).
+# Runs bot + dashboard + Caddy auth entirely in Docker.
+# Host networking is used so the dashboard can reach the bot API on 127.0.0.1.
+# All three app ports bind to 127.0.0.1; Cloudflare Tunnel is the only ingress.
 #
 # Set in .env (next to this file):
 #   SHAPESHIFTER_IMAGE=ghcr.io/<owner>/<repo>:latest
-#   TS_AUTHKEY=tskey-auth-...
 # plus the bot's usual RPC_URL / TELEGRAM_BOT_TOKEN / ENCRYPTION_PASSWORD.
+#
+# Set in auth.env (next to this file):
+#   BASIC_AUTH_HASH=<bcrypt hash from `caddy hash-password`>
+#
+# Cloudflare Tunnel should route the public hostname to http://127.0.0.1:34720.
+# Protect that hostname with a Cloudflare Access application (email OTP / SSO).
 
 services:
   bot:
@@ -39,19 +43,15 @@ services:
       - bot
     restart: unless-stopped
 
-  tailscale:
-    image: tailscale/tailscale:latest
-    container_name: shapeshifter-tailscale
+  auth:
+    image: caddy:2-alpine
+    container_name: shapeshifter-auth
     network_mode: host
-    cap_add:
-      - NET_ADMIN
-    devices:
-      - /dev/net/tun:/dev/net/tun
+    env_file: auth.env
     volumes:
-      - ./ts-state:/var/lib/tailscale
-    environment:
-      TS_AUTHKEY: ${TS_AUTHKEY:-}
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_HOSTNAME: shapeshifter
-      TS_USERSPACE: "false"
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config
+    depends_on:
+      - dashboard
     restart: unless-stopped

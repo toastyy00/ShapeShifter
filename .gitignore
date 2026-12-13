@@ -31,6 +31,9 @@ wallet*.json
 # local runtime state
 data/
 ts-state/
+caddy-data/
+caddy-config/
+auth.env
 *.sqlite
 *.sqlite3
 *.db

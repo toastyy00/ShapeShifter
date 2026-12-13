@@ -1,0 +1,23 @@
+{
+  admin off
+  auto_https off
+}
+
+# Cloudflare Tunnel -> 127.0.0.1:34720 (Caddy) -> 127.0.0.1:34721 (Next)
+# BASIC_AUTH_HASH comes from auth.env (bcrypt hash, never the plaintext).
+127.0.0.1:34720 {
+	basic_auth {
+		admin {$BASIC_AUTH_HASH}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Content-Security-Policy "frame-ancestors 'none'"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:34721
+}
