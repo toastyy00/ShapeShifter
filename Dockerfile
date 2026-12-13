@@ -5,12 +5,13 @@ FROM node:22-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN apk add --no-cache libc6-compat python3 make g++
-COPY package.json package-lock.json ./
+# tsconfig.base.json is required by every workspace tsconfig.
+COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages ./packages
 RUN npm ci --include=dev
-RUN npm run build:core \
- && npm run build --workspace @autoreshape/bot \
- && npm run build --workspace @autoreshape/dashboard
+RUN npm run build:core
+RUN npm run build --workspace @autoreshape/bot
+RUN npm run build --workspace @autoreshape/dashboard
 
 # Next standalone does not include static assets.
 RUN cp -r packages/dashboard/.next/static \
