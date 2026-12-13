@@ -1,18 +1,15 @@
 name: shapeshifter
 
-# Runs bot + dashboard + Caddy auth entirely in Docker.
+# Runs bot + dashboard entirely in Docker.
 # Host networking is used so the dashboard can reach the bot API on 127.0.0.1.
-# All three app ports bind to 127.0.0.1; Cloudflare Tunnel is the only ingress.
+# Both app ports bind to 127.0.0.1; Cloudflare Tunnel is the only ingress.
 #
 # Set in .env (next to this file):
 #   SHAPESHIFTER_IMAGE=ghcr.io/<owner>/<repo>:latest
 # plus the bot's usual RPC_URL / TELEGRAM_BOT_TOKEN / ENCRYPTION_PASSWORD.
 #
-# Set in auth.env (next to this file):
-#   BASIC_AUTH_HASH=<bcrypt hash from `caddy hash-password`>
-#
-# Cloudflare Tunnel should route the public hostname to http://127.0.0.1:34720.
-# Protect that hostname with a Cloudflare Access application (email OTP / SSO).
+# Cloudflare Tunnel routes the public hostname to http://127.0.0.1:34721.
+# Cloudflare Access is the single login gate (email OTP / Google / GitHub).
 
 services:
   bot:
@@ -43,15 +40,3 @@ services:
       - bot
     restart: unless-stopped
 
-  auth:
-    image: caddy:2-alpine
-    container_name: shapeshifter-auth
-    network_mode: host
-    env_file: auth.env
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./caddy-data:/data
-      - ./caddy-config:/config
-    depends_on:
-      - dashboard
-    restart: unless-stopped
