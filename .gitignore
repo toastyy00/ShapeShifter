@@ -1,0 +1,38 @@
+node_modules/
+dist/
+.next/
+build/
+*.log
+
+# secrets / credentials
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+.netrc
+.npmrc
+.git-credentials
+auth.json
+secrets/
+
+# wallet / keypair material
+id.json
+keypair*.json
+*-keypair.json
+wallet*.json
+
+# local runtime state
+data/
+ts-state/
+*.sqlite
+*.sqlite3
+*.db
+*.tsbuildinfo
+.DS_Store

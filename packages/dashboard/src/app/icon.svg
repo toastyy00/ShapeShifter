@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ShapeShifter">
+  <rect width="64" height="64" fill="#0a0a0a"/>
+  <g fill="none" stroke="#fafafa" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M15 25h26"/>
+    <path d="M35 17l8 8-8 8"/>
+    <path d="M49 39H23"/>
+    <path d="M29 31l-8 8 8 8"/>
+  </g>
+</svg>

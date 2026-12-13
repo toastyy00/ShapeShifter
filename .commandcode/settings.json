@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(node --version)",
+      "Shell(npm:*)",
+      "Shell(pnpm:*)",
+      "Shell(git:*)",
+      "Shell(curl -sL https://raw.githubusercontent.com/MeteoraAg/dlmm-sdk/main/ts-client/src/dlmm/index.ts -o dlmm_index.ts)",
+      "Shell(curl -sL https://raw.githubusercontent.com/MeteoraAg/dlmm-sdk/main/ts-client/src/dlmm/helpers/rebalance/liquidity_strategy/index.ts -o ls_index.ts)",
+      "Shell(curl -sL https://raw.githubusercontent.com/MeteoraAg/dlmm-sdk/main/ts-client/src/dlmm/helpers/rebalance/liquidity_strategy/bidAsk.ts -o ls_bidask.ts)",
+      "Shell(curl -sL https://raw.githubusercontent.com/MeteoraAg/dlmm-sdk/main/ts-client/src/dlmm/types/index.ts -o dlmm_types.ts)",
+      "Shell(grep:*)",
+      "Shell(sed:*)",
+      "Shell(curl -sL https://raw.githubusercontent.com/MeteoraAg/dlmm-sdk/main/ts-client/src/index.ts)",
+      "Shell(ls:*)",
+      "Shell(find:*)",
+      "Shell(cd \"/root/projects/Auto Reshape DLMM Meteora\" && echo \"bn.js types field:\"; npm view bn.js@5.2.1 types 2>&1; echo \"--- @types/bn.js:\"; npm view @types/bn.js version 2>&1; echo \"--- bs58 types field:\"; npm view bs58@6.0.0 types 2>&1; echo \"--- @types/bs58:\"; npm view @types/bs58 version 2>&1)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

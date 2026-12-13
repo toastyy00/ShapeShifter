@@ -1,0 +1,57 @@
+name: shapeshifter
+
+# Runs bot + dashboard + Tailscale entirely in Docker.
+# Host networking is used so the dashboard can reach the bot API on 127.0.0.1
+# and Tailscale Serve can proxy to the dashboard — nothing is published to
+# the LAN/WAN (both app ports bind to 127.0.0.1).
+#
+# Set in .env (next to this file):
+#   SHAPESHIFTER_IMAGE=ghcr.io/<owner>/<repo>:latest
+#   TS_AUTHKEY=tskey-auth-...
+# plus the bot's usual RPC_URL / TELEGRAM_BOT_TOKEN / ENCRYPTION_PASSWORD.
+
+services:
+  bot:
+    image: ${SHAPESHIFTER_IMAGE:-ghcr.io/change-me/shapeshifter:latest}
+    container_name: shapeshifter-bot
+    working_dir: /app/packages/bot
+    command: ["node", "dist/index.js"]
+    network_mode: host
+    env_file: .env
+    environment:
+      API_PORT: "34722"
+      DASHBOARD_URL: "http://127.0.0.1:34721"
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./data:/app/data
+    restart: unless-stopped
+
+  dashboard:
+    image: ${SHAPESHIFTER_IMAGE:-ghcr.io/change-me/shapeshifter:latest}
+    container_name: shapeshifter-dashboard
+    working_dir: /app/packages/dashboard
+    # Docker overrides HOSTNAME, so set the bind address in the shell.
+    command: ["sh", "-c", "HOSTNAME=127.0.0.1 PORT=34721 exec node server.js"]
+    network_mode: host
+    environment:
+      BOT_API_URL: "http://127.0.0.1:34722"
+    depends_on:
+      - bot
+    restart: unless-stopped
+
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: shapeshifter-tailscale
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ./ts-state:/var/lib/tailscale
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_HOSTNAME: shapeshifter
+      TS_USERSPACE: "false"
+    restart: unless-stopped

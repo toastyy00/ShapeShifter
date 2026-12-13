@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Auto Reshape DLMM — Design System</title>
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#111111; --panel2:#171717; --line:#262626; --line2:#333333;
+    --fg:#fafafa; --muted:#a3a3a3; --dim:#737373; --faint:#404040;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+  main{max-width:880px;margin:0 auto;padding:32px 24px}
+  h1{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+  h2{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin:32px 0 10px;font-weight:400}
+  p{color:var(--muted);font-size:12px;line-height:1.6}
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sw{border:1px solid var(--line);padding:10px}
+  .chip{height:34px;border:1px solid var(--line)}
+  .sw .name{font-size:10px;color:var(--dim);margin-top:8px}
+  .sw .val{font-size:11px;color:var(--fg)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{display:inline-flex;align-items:center;border:1px solid var(--line);padding:4px 8px;font-size:11px;color:var(--muted);background:transparent;cursor:pointer}
+  .btn:hover{border-color:var(--line2);color:var(--fg)}
+  .btn.primary{border-color:var(--fg);background:var(--fg);color:var(--bg)}
+  .tog{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);padding:4px 8px;font-size:11px;color:var(--dim)}
+  .tog .dot{width:6px;height:6px;border-radius:999px;background:var(--faint)}
+  .tog.on{border-color:var(--fg);background:var(--fg);color:var(--bg)}
+  .tog.on .dot{background:var(--bg)}
+  .card{border:1px solid var(--line);background:var(--panel)}
+  .card .hd{border-bottom:1px solid var(--line);padding:8px 12px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .card .bd{padding:12px;font-size:12px;color:var(--muted)}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+  .metrics > div{padding:10px 12px;border-right:1px solid var(--line)}
+  .metrics > div:last-child{border-right:0}
+  .metrics .l{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim)}
+  .metrics .v{font-size:18px;color:var(--fg);margin-top:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Auto Reshape DLMM</h1>
+  <p>Monochrome terminal design system. Square corners, 1px lines, no shadow, no gradient. State is border/fill contrast plus a dot.</p>
+
+  <h2>Color</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#0a0a0a"></div><div class="name">bg</div><div class="val">#0a0a0a</div></div>
+    <div class="sw"><div class="chip" style="background:#111111"></div><div class="name">panel</div><div class="val">#111111</div></div>
+    <div class="sw"><div class="chip" style="background:#171717"></div><div class="name">panel2</div><div class="val">#171717</div></div>
+    <div class="sw"><div class="chip" style="background:#262626"></div><div class="name">line</div><div class="val">#262626</div></div>
+    <div class="sw"><div class="chip" style="background:#333333"></div><div class="name">line2</div><div class="val">#333333</div></div>
+    <div class="sw"><div class="chip" style="background:#fafafa"></div><div class="name">fg</div><div class="val">#fafafa</div></div>
+    <div class="sw"><div class="chip" style="background:#a3a3a3"></div><div class="name">muted</div><div class="val">#a3a3a3</div></div>
+    <div class="sw"><div class="chip" style="background:#737373"></div><div class="name">dim</div><div class="val">#737373</div></div>
+    <div class="sw"><div class="chip" style="background:#404040"></div><div class="name">faint</div><div class="val">#404040</div></div>
+  </div>
+
+  <h2>Controls</h2>
+  <div class="row">
+    <button class="btn">Default</button>
+    <button class="btn primary">Primary</button>
+    <span class="tog on"><span class="dot"></span>Auto</span>
+    <span class="tog"><span class="dot"></span>TP</span>
+    <span class="tog"><span class="dot"></span>SL</span>
+  </div>
+
+  <h2>Metric strip</h2>
+  <div class="metrics">
+    <div><div class="l">Wallet SOL</div><div class="v">2.76</div></div>
+    <div><div class="l">Active</div><div class="v">1</div></div>
+    <div><div class="l">Flips</div><div class="v">3</div></div>
+    <div><div class="l">Cluster</div><div class="v">mainnet</div></div>
+  </div>
+
+  <h2>Card</h2>
+  <div class="card">
+    <div class="hd">Positions</div>
+    <div class="bd">Table rows use 11–12px, 1px dividers, no rounded corners.</div>
+  </div>
+
+  <h2>Type</h2>
+  <p>9 micro meta · 10 uppercase labels · 11 controls · 12 body · 13 names · 18 title/metric. Tracking .12–.14em on labels only.</p>
+</main>
+</body>
+</html>

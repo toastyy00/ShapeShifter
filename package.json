@@ -1,0 +1,23 @@
+{
+  "name": "auto-reshape-dlmm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bid-Ask Flip automation bot for Meteora DLMM (Solana)",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:core": "npm run build --workspace @autoreshape/core",
+    "build": "npm run build:core && npm run build --workspace @autoreshape/dashboard",
+    "dev": "npm run build:core && concurrently -k -n bot,dashboard \"npm run dev --workspace @autoreshape/bot\" \"npm run dev --workspace @autoreshape/dashboard\"",
+    "dev:bot": "npm run build:core && npm run dev --workspace @autoreshape/bot",
+    "dev:dashboard": "npm run dev --workspace @autoreshape/dashboard",
+    "typecheck": "npm run build:core && npm run typecheck --workspace @autoreshape/bot && npm run typecheck --workspace @autoreshape/dashboard"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
