@@ -29,7 +29,7 @@ export function TabBar() {
               aria-current={active ? "page" : undefined}
               className={cx(
                 "flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] uppercase tracking-[0.06em] transition-colors",
-                active ? "bg-fg text-bg" : "text-dim hover:text-fg",
+                active ? "bg-accent text-bg" : "text-dim hover:text-fg",
               )}
             >
               <Icon size={20} />

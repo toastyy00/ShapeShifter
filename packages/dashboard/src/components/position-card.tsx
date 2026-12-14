@@ -44,7 +44,7 @@ function Segments({
       {Array.from({ length: total }).map((_, i) => (
         <i
           key={i}
-          className={cx("block", i < filled ? (hot ? "bg-fg" : "bg-muted") : "bg-line")}
+          className={cx("block", i < filled ? (hot ? "bg-chart" : "bg-muted") : "bg-line")}
         />
       ))}
     </div>
@@ -88,7 +88,7 @@ function Histogram({ snap }: { snap: PositionSnapshot }) {
             return (
               <div
                 key={b.binId}
-                className={cx("w-full", isToken ? "bg-muted" : "bg-fg")}
+                className={cx("w-full", isToken ? "bg-proxy" : "bg-chart")}
                 style={{ height: `${height}%` }}
                 title={`bin ${b.binId} · ${num(b.price)}${isToken ? ` · ${tokenSymbol}` : " · SOL"}`}
               />
@@ -97,13 +97,13 @@ function Histogram({ snap }: { snap: PositionSnapshot }) {
         </div>
         {showFlip ? (
           <div
-            className="absolute inset-y-0 border-l border-dashed border-fg/70"
+            className="absolute inset-y-0 border-l border-dashed border-chart/70"
             style={{ left: `${flipPct}%` }}
             aria-hidden="true"
           />
         ) : null}
         <div
-          className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-fg"
+          className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-chart"
           style={{ left: `${marker}%` }}
           aria-hidden="true"
         />
@@ -115,11 +115,11 @@ function Histogram({ snap }: { snap: PositionSnapshot }) {
       </div>
       <div className="mt-1 flex items-center gap-3 text-[10px] text-dim">
         <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 bg-fg" aria-hidden="true" />
+          <span className="h-2 w-2 bg-chart" aria-hidden="true" />
           SOL
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 bg-muted" aria-hidden="true" />
+          <span className="h-2 w-2 bg-proxy" aria-hidden="true" />
           {tokenSymbol}
         </span>
       </div>
@@ -283,8 +283,8 @@ export function PositionCard({
           <Histogram snap={snap} />
 
           <div>
-            <div className="flex h-1.5 bg-fg">
-              <i className="ml-auto block bg-muted" style={{ width: `${tokenPct}%` }} />
+            <div className="flex h-1.5 bg-chart">
+              <i className="ml-auto block bg-proxy" style={{ width: `${tokenPct}%` }} />
             </div>
             <div className="mt-1.5 flex justify-between text-[12px] text-muted">
               <span>{amount(solHuman, "SOL")}</span>

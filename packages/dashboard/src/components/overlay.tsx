@@ -142,7 +142,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="inline-flex min-h-11 items-center border border-fg bg-fg px-3 text-[11px] text-bg hover:opacity-90 sm:min-h-0 sm:py-1"
+            className="inline-flex min-h-11 items-center border border-accent bg-accent px-3 text-[11px] text-bg hover:opacity-90 sm:min-h-0 sm:py-1"
           >
             {confirmLabel}
           </button>

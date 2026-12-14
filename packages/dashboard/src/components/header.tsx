@@ -45,7 +45,7 @@ export function Header() {
               className={cx(
                 "inline-flex h-8 items-center gap-1.5 border px-3 text-[11px] uppercase tracking-[0.08em] transition-colors",
                 isActive(href)
-                  ? "border-fg bg-fg text-bg"
+                  ? "border-accent bg-accent text-bg"
                   : "border-transparent text-muted hover:text-fg",
               )}
             >

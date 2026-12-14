@@ -77,7 +77,7 @@ export function Button({
 }) {
   const styles: Record<string, string> = {
     default: "border-line text-muted hover:border-line2 hover:text-fg",
-    primary: "border-fg bg-fg text-bg hover:opacity-90",
+    primary: "border-accent bg-accent text-bg hover:opacity-90",
     danger: "border-line text-dim hover:border-fg hover:text-fg",
     ghost: "border-transparent text-dim hover:text-fg",
   };
@@ -90,7 +90,7 @@ export function Button({
       className={cx(
         "inline-flex min-h-11 items-center justify-center gap-1.5 border px-3 text-[11px] uppercase leading-none tracking-[0.08em] transition-colors tab:min-h-0",
         sizeClass(size),
-        active ? "border-fg bg-fg text-bg" : styles[variant],
+        active ? "border-accent bg-accent text-bg" : styles[variant],
         disabled && "border-line bg-transparent text-dim opacity-40",
         className,
       )}
@@ -126,7 +126,7 @@ export function IconButton({
       onClick={onClick}
       className={cx(
         "inline-flex h-11 w-11 items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-40 tab:h-8 tab:w-8",
-        active ? "border-fg bg-fg text-bg" : "border-line text-dim hover:border-line2 hover:text-fg",
+        active ? "border-accent bg-accent text-bg" : "border-line text-dim hover:border-line2 hover:text-fg",
         className,
       )}
     >
@@ -217,7 +217,7 @@ export function Toggle({
       onClick={onClick}
       className={cx(
         "inline-flex min-h-11 items-center justify-center gap-1.5 border px-2.5 text-[11px] uppercase leading-none tracking-[0.06em] transition-colors tab:h-9 tab:min-h-0",
-        on ? "border-fg bg-fg text-bg" : "border-line text-dim hover:border-line2 hover:text-fg",
+        on ? "border-accent bg-accent text-bg" : "border-line text-dim hover:border-line2 hover:text-fg",
         disabled && "cursor-not-allowed opacity-40",
         className,
       )}
