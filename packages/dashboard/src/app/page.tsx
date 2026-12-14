@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { refresh, useOverview } from "../lib/dashboard-store";
 import { pct } from "../lib/format";
+import { weightedActivePnl } from "../lib/portfolio";
+import { clearPositionFocus, requestPositionFocus, usePositionFocus } from "../lib/position-focus";
 import { ActivityFeed } from "../components/activity";
-import { PositionCard, solValue } from "../components/position-card";
+import { ActivityFilterButton } from "../components/activity-filter-button";
+import { PositionCard } from "../components/position-card";
 import { ArrowLeftRight, TrendingUp } from "../components/icons";
 import { Card, CardHeader, Empty, PageHeader } from "../components/ui";
 
@@ -19,14 +22,47 @@ export default function OverviewPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [sortMode, setSortMode] = useState<"nearest" | "pnl">("nearest");
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
+  const [flashId, setFlashId] = useState<string | null>(null);
   const initialized = useRef(false);
+  const focus = usePositionFocus();
 
   useEffect(() => {
     if (!initialized.current && overview && overview.positions.length > 0) {
       initialized.current = true;
-      setOpenIds(new Set([overview.positions[0].position.id]));
+      const top = [...overview.positions].sort((a, b) =>
+        sortMode === "nearest"
+          ? binsOf(b) - binsOf(a)
+          : (b.pnlPct ?? b.priceDeltaPct) - (a.pnlPct ?? a.priceDeltaPct),
+      )[0];
+      setOpenIds(new Set([top.position.id]));
     }
   }, [overview]);
+
+  useEffect(() => {
+    if (!focus || !overview) return;
+    if (!overview.positions.some((s) => s.position.id === focus.id)) return;
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      next.add(focus.id);
+      return next;
+    });
+    setFlashId(focus.id);
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById(`position-${focus.id}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 60);
+    const clearTimer = window.setTimeout(() => {
+      setFlashId(null);
+      clearPositionFocus(focus.nonce);
+    }, 1600);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.nonce]);
 
   async function act(id: string, fn: () => Promise<unknown>) {
     setBusy(id);
@@ -43,17 +79,11 @@ export default function OverviewPage() {
   }
 
   const positions = overview.positions;
+  const positionIds = new Set(positions.map((s) => s.position.id));
   const activeCount = positions.filter((s) => s.position.status === "active").length;
   const pausedCount = positions.filter((s) => s.position.status === "paused").length;
 
-  let weighted = 0;
-  let weight = 0;
-  for (const snap of positions) {
-    const v = solValue(snap);
-    weighted += (snap.pnlPct ?? snap.priceDeltaPct) * v;
-    weight += v;
-  }
-  const pnlWeighted = weight > 0 ? weighted / weight : null;
+  const pnlWeighted = weightedActivePnl(positions);
 
   const summary = `${activeCount} active${pausedCount ? `, ${pausedCount} paused` : ""}${
     pnlWeighted !== null ? `  PnL ${pct(pnlWeighted)}` : ""
@@ -77,8 +107,8 @@ export default function OverviewPage() {
     <div className="flex flex-col gap-4">
       <PageHeader title="Overview" />
 
-      <div className="grid grid-cols-1 items-start gap-4 tab:grid-cols-[minmax(0,1fr)_340px]">
-        <Card>
+      <div className="flex flex-col gap-4 tab:grid tab:grid-cols-[minmax(0,1fr)_340px] desk:flex desk:flex-col">
+        <Card className="desk:mx-auto desk:w-full desk:max-w-[1000px]">
           <CardHeader
             title="Positions"
             right={
@@ -116,6 +146,7 @@ export default function OverviewPage() {
                   open={openIds.has(id)}
                   onToggle={() => toggleOpen(id)}
                   busy={busy === id}
+                  flash={flashId === id}
                   actions={{
                     onFlip: () => act(id, () => api.flip(id)),
                     onAuto: (next) => act(id, () => api.setAutoFlip(id, next)),
@@ -133,13 +164,20 @@ export default function OverviewPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className="desk:mx-auto desk:w-full desk:max-w-[1000px] wide:hidden">
           <CardHeader
             title="Activity"
+            left={<ActivityFilterButton />}
             right={<span className="text-[10px] uppercase tracking-[0.14em] text-dim">Latest</span>}
           />
           <div className="max-h-[420px] overflow-y-auto [@media(max-width:719px)]:max-h-[300px]">
-            <ActivityFeed events={overview.activity} limit={20} />
+            <ActivityFeed
+              events={overview.activity}
+              limit={20}
+              cluster={overview.config.cluster}
+              positionIds={positionIds}
+              onJump={requestPositionFocus}
+            />
           </div>
         </Card>
       </div>

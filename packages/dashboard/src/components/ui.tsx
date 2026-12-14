@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Check, Copy } from "./icons";
-import { short } from "../lib/format";
+import { compact, short } from "../lib/format";
+import { useOverview } from "../lib/dashboard-store";
+import { FreshnessBanner, FreshnessIndicator } from "./freshness";
 
 export function cx(...parts: Array<string | false | undefined | null>): string {
   return parts.filter(Boolean).join(" ");
@@ -17,14 +19,19 @@ export function Card({ children, className }: { children: ReactNode; className?:
 
 export function CardHeader({
   title,
+  left,
   right,
 }: {
   title: string;
+  left?: ReactNode;
   right?: ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-      <span className="text-[10px] uppercase tracking-[0.14em] text-dim">{title}</span>
+      <div className="flex min-w-0 items-center gap-1">
+        {left}
+        <span className="text-[10px] uppercase tracking-[0.14em] text-dim">{title}</span>
+      </div>
       {right}
     </div>
   );
@@ -40,12 +47,35 @@ export function PageHeader({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h1 className="flex items-baseline gap-2 text-[20px] font-medium tracking-tight text-fg">
-        {title}
-        {sub ? <small className="text-[12px] font-normal text-dim">{sub}</small> : null}
-      </h1>
-      {right}
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="flex items-baseline gap-2 text-[20px] font-medium tracking-tight text-fg">
+          {title}
+          {sub ? <small className="text-[12px] font-normal text-dim">{sub}</small> : null}
+        </h1>
+        {right}
+        <PageStatus />
+      </div>
+      <div className="mt-2 hidden desk:block">
+        <FreshnessBanner />
+      </div>
+    </div>
+  );
+}
+
+function PageStatus() {
+  const { overview } = useOverview();
+  const cluster = overview?.config.cluster ?? "-";
+  const clusterLabel = cluster === "mainnet-beta" ? "mainnet" : cluster;
+  const sol = overview ? compact(overview.totals.totalSol) : "-";
+
+  return (
+    <div className="hidden shrink-0 items-center gap-3 desk:flex">
+      <div className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap border border-line px-2.5 text-[11px]">
+        <span className="text-muted">{clusterLabel}</span>
+        <span className="text-fg">{sol} SOL</span>
+      </div>
+      <FreshnessIndicator />
     </div>
   );
 }

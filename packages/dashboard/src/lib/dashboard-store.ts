@@ -8,9 +8,11 @@ export interface DashboardState {
   overview: Overview | null;
   error: string | null;
   loading: boolean;
+  /** Client time of the last successful /overview response. */
+  lastSuccessAt: number | null;
 }
 
-let state: DashboardState = { overview: null, error: null, loading: true };
+let state: DashboardState = { overview: null, error: null, loading: true, lastSuccessAt: null };
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let subscribers = 0;
@@ -29,9 +31,13 @@ function restartTimer() {
 async function fetchOverview(): Promise<void> {
   try {
     const overview = await api.overview();
-    state = { overview, error: null, loading: false };
+    state = { overview, error: null, loading: false, lastSuccessAt: Date.now() };
   } catch (err) {
-    state = { ...state, error: err instanceof Error ? err.message : String(err), loading: false };
+    state = {
+      ...state,
+      error: err instanceof Error ? err.message : String(err),
+      loading: false,
+    };
   }
   // Poll at the bot's monitor interval once known.
   const want = state.overview?.config.monitorIntervalMs;

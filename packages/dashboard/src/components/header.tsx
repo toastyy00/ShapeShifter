@@ -6,6 +6,7 @@ import { compact } from "../lib/format";
 import { useOverview } from "../lib/dashboard-store";
 import { Grid, Layers, Sliders, Wallet } from "./icons";
 import { cx } from "./ui";
+import { FreshnessIndicator } from "./freshness";
 
 const items = [
   { href: "/", label: "Overview", Icon: Grid },
@@ -26,7 +27,7 @@ export function Header() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur desk:hidden">
       <div className="relative mx-auto flex max-w-[1200px] items-center gap-4 px-4 py-3 tab:px-5 wide:max-w-none">
         <Link
           href="/"
@@ -65,9 +66,12 @@ export function Header() {
         </div>
       </div>
 
-      <div className="flex justify-between border-b border-line px-4 py-1.5 text-[11px] text-muted tab:hidden">
-        <span>{clusterLabel}</span>
-        <span className="text-fg">{sol} SOL</span>
+      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-1.5 text-[11px] text-muted tab:hidden">
+        <span className="shrink-0">{clusterLabel}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="whitespace-nowrap text-fg">{sol} SOL</span>
+          <FreshnessIndicator className="min-w-0" />
+        </div>
       </div>
     </header>
   );

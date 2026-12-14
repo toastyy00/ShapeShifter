@@ -193,6 +193,16 @@ export const ExternalLink = (p: IconProps) => (
   </Svg>
 );
 
+export const Star = (p: IconProps) => (
+  <Svg {...p}>
+    <path
+      d="M12 3.5l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 17.03l-5.3 2.78 1.01-5.9-4.29-4.18 5.93-.86L12 3.5z"
+      fill="currentColor"
+      stroke="none"
+    />
+  </Svg>
+);
+
 /* Status marks: shape conveys state, never color. */
 export const SquareFilled = (p: IconProps) => (
   <Svg {...p}>

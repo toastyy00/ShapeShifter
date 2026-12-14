@@ -6,6 +6,7 @@ const config: Config = {
     extend: {
       screens: {
         tab: "720px",
+        desk: "1100px",
         wide: "1800px",
       },
       colors: {

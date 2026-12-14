@@ -5,7 +5,10 @@ import type { BotConfig } from "@autoreshape/core";
 import { api } from "../../lib/api";
 import { refresh, toggleDryRun, toggleEmergencyStop, useOverview } from "../../lib/dashboard-store";
 import { ChevronDown, ChevronRight } from "../../components/icons";
-import { Button, Empty, PageHeader, Toggle, cx, inputClass } from "../../components/ui";
+import { Button, Empty, PageHeader, Toggle, cx } from "../../components/ui";
+
+const settingsInputClass =
+  "w-full border border-line bg-bg px-2.5 py-2 text-base text-fg outline-none placeholder:text-faint focus:border-line2 tab:py-1.5 tab:text-[14px]";
 
 type Form = Record<string, string>;
 
@@ -43,7 +46,7 @@ function Section({
         aria-expanded={open}
         className="flex w-full items-center justify-between px-3 py-2.5 text-left"
       >
-        <span className="text-[10px] uppercase tracking-[0.14em] text-dim">{title}</span>
+        <span className="text-[11px] uppercase tracking-[0.14em] text-dim">{title}</span>
         <span className="text-dim" aria-hidden="true">
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </span>
@@ -70,21 +73,21 @@ function Field({
 }) {
   return (
     <label className="block min-w-0">
-      <span className="text-[10px] text-muted">{label}</span>
+      <span className="text-[11px] text-muted">{label}</span>
       <div className="relative mt-1">
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
           inputMode={inputMode}
-          className={cx(inputClass, unit ? "pr-12" : "")}
+          className={cx(settingsInputClass, unit ? "pr-12" : "")}
         />
         {unit ? (
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-faint">
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-faint">
             {unit}
           </span>
         ) : null}
       </div>
-      {helper ? <span className="mt-1 block text-[10px] text-faint">{helper}</span> : null}
+      {helper ? <span className="mt-1 block text-[11px] text-faint">{helper}</span> : null}
     </label>
   );
 }
@@ -169,7 +172,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" sub={saved ? "saved" : undefined} />
 
       {errorMsg ? (
-        <div className="border border-fg px-3 py-1.5 text-[11px] text-fg">{errorMsg}</div>
+        <div className="border border-fg px-3 py-1.5 text-[12px] text-fg">{errorMsg}</div>
       ) : null}
 
       <div className="border border-line bg-panel">
@@ -177,21 +180,31 @@ export default function SettingsPage() {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-[11px] text-fg">{dry ? "Dry-run" : "Live"}</div>
-                <div className="text-[10px] text-faint">
+                <div className="text-[13px] text-fg">{dry ? "Dry-run" : "Live"}</div>
+                <div className="text-[11px] text-faint">
                   {dry ? "Simulates transactions instead of sending them." : "Sends real on-chain transactions."}
                 </div>
               </div>
-              <Toggle label={dry ? "Dry-run" : "Live"} on={dry} onClick={() => void toggleDryRun()} />
+              <Toggle
+                label={dry ? "Dry-run" : "Live"}
+                on={dry}
+                onClick={() => void toggleDryRun()}
+                className="!text-[12px]"
+              />
             </div>
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-[11px] text-fg">Emergency stop</div>
-                <div className="text-[10px] text-faint">
+                <div className="text-[13px] text-fg">Emergency stop</div>
+                <div className="text-[11px] text-faint">
                   Halts the monitor: no auto flips or take-profit/stop-loss until disabled.
                 </div>
               </div>
-              <Toggle label={stop ? "On" : "Off"} on={stop} onClick={() => void toggleEmergencyStop()} />
+              <Toggle
+                label={stop ? "On" : "Off"}
+                on={stop}
+                onClick={() => void toggleEmergencyStop()}
+                className="!text-[12px]"
+              />
             </div>
           </div>
         </Section>
@@ -266,7 +279,7 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="System info" open={open.system} onToggle={() => toggle("system")}>
-          <dl className="grid grid-cols-1 gap-2 text-[11px] md:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-2 text-[12px] md:grid-cols-2">
             <div className="min-w-0">
               <dt className="text-muted">RPC</dt>
               <dd className="truncate text-fg">{overview.config.rpcUrl}</dd>
@@ -282,14 +295,19 @@ export default function SettingsPage() {
       </div>
 
       <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 border border-line bg-panel px-3 py-2 tab:bottom-0">
-        <span className="text-[10px] uppercase tracking-[0.12em] text-dim">
+        <span className="text-[11px] uppercase tracking-[0.12em] text-dim">
           {dirty ? "Unsaved changes" : "Up to date"}
         </span>
         <div className="flex gap-2">
-          <Button onClick={reset} disabled={!dirty || saving}>
+          <Button onClick={reset} disabled={!dirty || saving} className="!text-[12px]">
             Reset
           </Button>
-          <Button variant="primary" onClick={save} disabled={!dirty || saving}>
+          <Button
+            variant="primary"
+            onClick={save}
+            disabled={!dirty || saving}
+            className="!text-[12px]"
+          >
             {saving ? "Saving" : "Save"}
           </Button>
         </div>

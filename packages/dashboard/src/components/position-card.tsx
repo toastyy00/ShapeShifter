@@ -6,22 +6,15 @@ import { ArrowLeftRight, ChevronDown, Pause, Play, X } from "./icons";
 import { Menu } from "./menu";
 import { ConfirmDialog } from "./overlay";
 import { AddrButton, Badge, Button, Toggle, cx } from "./ui";
+import { RelativeTime } from "./relative-time";
 import { amount, num, pct, solAmount } from "../lib/format";
+import { useFreshnessStatus } from "../lib/freshness";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 
 function clampBins(value: number, total: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(total, Math.round(value)));
-}
-
-function solValue(snap: PositionSnapshot): number {
-  const p = snap.position;
-  const quoteIsSol = p.quoteToken.mint === SOL_MINT;
-  const baseIsSol = p.baseToken.mint === SOL_MINT;
-  if (quoteIsSol) return snap.totalYHuman + snap.totalXHuman * snap.activePrice;
-  if (baseIsSol) return snap.totalXHuman + snap.totalYHuman * snap.activePrice;
-  return snap.totalYHuman;
 }
 
 function Segments({
@@ -74,8 +67,8 @@ function Histogram({ snap }: { snap: PositionSnapshot }) {
   const flipPct = at(flipBin);
 
   return (
-    <div>
-      <div className="relative h-16 border-b border-line bg-panel2/50">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="position-card-bars relative flex-1 border-b border-line bg-panel2/50">
         <div
           className="absolute inset-0 grid items-end gap-px"
           style={{ gridTemplateColumns: `repeat(${count}, minmax(0,1fr))` }}
@@ -107,21 +100,17 @@ function Histogram({ snap }: { snap: PositionSnapshot }) {
           style={{ left: `${marker}%` }}
           aria-hidden="true"
         />
+        <div
+          className="pointer-events-none absolute top-1 z-10 -translate-x-1/2 whitespace-nowrap bg-panel2/90 px-1 text-[9px] leading-none text-fg"
+          style={{ left: `${Math.max(8, Math.min(92, marker))}%` }}
+        >
+          {num(snap.activePrice)}
+        </div>
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-dim">
+      <div className="mt-1.5 flex justify-between text-[11px] text-dim">
         <span title="Lower price">{num(snap.lowerPrice)}</span>
         <span className="text-faint">flip -{total} bins</span>
         <span title="Upper price">{num(snap.upperPrice)}</span>
-      </div>
-      <div className="mt-1 flex items-center gap-3 text-[10px] text-dim">
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 bg-chart" aria-hidden="true" />
-          SOL
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 bg-proxy" aria-hidden="true" />
-          {tokenSymbol}
-        </span>
       </div>
     </div>
   );
@@ -145,6 +134,7 @@ export function PositionCard({
   defaultOpen = false,
   extended,
   busy,
+  flash,
   actions,
 }: {
   snap: PositionSnapshot;
@@ -155,9 +145,12 @@ export function PositionCard({
   defaultOpen?: boolean;
   extended?: boolean;
   busy?: boolean;
+  flash?: boolean;
   actions: PositionCardActions;
 }) {
   const p = snap.position;
+  const freshness = useFreshnessStatus();
+  const stale = freshness === "stale" || freshness === "disconnected";
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [confirmClose, setConfirmClose] = useState(false);
   const [confirmFlip, setConfirmFlip] = useState(false);
@@ -215,7 +208,14 @@ export function PositionCard({
   ];
 
   return (
-    <div className={cx("border-b border-line last:border-b-0", paused && "opacity-[0.55]")}>
+    <div
+      id={`position-${p.id}`}
+      className={cx(
+        "position-card border-b border-line last:border-b-0",
+        paused && "opacity-[0.55]",
+        flash && "outline outline-1 outline-fg",
+      )}
+    >
       <div
         role="button"
         tabIndex={0}
@@ -228,143 +228,152 @@ export function PositionCard({
             toggle();
           }
         }}
-        className="cursor-pointer px-4 py-3 focus-visible:outline focus-visible:outline-1 focus-visible:outline-fg"
+        className="cursor-pointer px-4 py-2.5 focus-visible:outline focus-visible:outline-1 focus-visible:outline-fg"
       >
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <ChevronDown
             size={16}
             className={cx("shrink-0 text-dim transition-transform", isOpen && "rotate-180")}
           />
-          <span className="text-[15px] font-bold text-fg">{pair}</span>
+          <span className="truncate text-[15px] font-bold text-fg">{pair}</span>
           {paused ? <Badge square="outline">paused</Badge> : null}
           <AddrButton address={p.id} head={3} tail={3} label="Copy address" />
-          <span className="ml-auto" />
-          <Menu items={menuItems} label="More actions" />
+          <div className="ml-auto shrink-0">
+            <Menu items={menuItems} label="More actions" />
+          </div>
         </div>
-
-        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 pl-[26px]">
-          <span className="whitespace-nowrap text-[12px] text-fg">
+        <div className="mt-1.5 flex min-w-0 items-center gap-2 pl-[26px]">
+          <span
+            className={cx("whitespace-nowrap text-[12px] text-dim", stale && "opacity-60")}
+          >
+            PnL{" "}
             {snap.pnlSol !== undefined ? (
               <>
-                PnL {snap.pnlSol > 0 ? "+" : ""}
-                {solAmount(snap.pnlSol)} SOL
+                <b className="font-normal text-fg">
+                  {snap.pnlSol > 0 ? "+" : ""}
+                  {solAmount(snap.pnlSol)} SOL
+                </b>
                 {snap.pnlPct !== undefined ? (
                   <span className="text-muted"> ({pct(snap.pnlPct)})</span>
                 ) : null}
               </>
             ) : (
-              <span className="text-muted">PnL {pct(pnl)}</span>
+              <b className="font-normal text-fg">{pct(pnl)}</b>
             )}
           </span>
-          {!isOpen && (autoOn || tpOn || slOn) ? (
-            <div className="ml-auto flex items-center gap-2">
-              {autoOn ? (
-                <>
-                  <Segments filled={bins} total={total} hot={hot} className="h-2 w-16 gap-[1px] tab:w-24" />
-                  <span className="hidden text-[11px] text-muted tab:inline">
-                    {bins}/{total}
-                  </span>
-                </>
-              ) : null}
-              {tpOn ? <Badge>TP</Badge> : null}
-              {slOn ? <Badge>SL</Badge> : null}
+          {!isOpen && autoOn ? (
+            <div className="ml-auto flex min-w-0 items-center gap-2">
+              <Segments filled={bins} total={total} hot={hot} className="h-2 w-16 gap-[1px] tab:w-24" />
+              <span className="hidden text-[11px] text-muted tab:inline">
+                {bins}/{total}
+              </span>
             </div>
           ) : null}
         </div>
       </div>
 
       {isOpen ? (
-        <div className="flex flex-col gap-3.5 px-4 pb-4">
-          <div>
-            <div className="text-[10px] uppercase tracking-[0.14em] text-dim">Price</div>
-            <div className="text-[20px] leading-tight text-fg">{num(snap.activePrice)}</div>
-          </div>
-
-          <Histogram snap={snap} />
-
-          <div>
-            <div className="flex h-1.5 bg-chart">
-              <i className="ml-auto block bg-proxy" style={{ width: `${tokenPct}%` }} />
+        <div className="px-4 pb-4">
+          <div className="position-card-body">
+            <div className={cx("flex min-w-0 flex-col", stale && "opacity-60")}>
+              <Histogram snap={snap} />
             </div>
-            <div className="mt-1.5 flex justify-between text-[12px] text-muted">
-              <span>{amount(solHuman, "SOL")}</span>
-              <span>{amount(tokenAmount, tokenSymbol)}</span>
-            </div>
-          </div>
 
-          {autoOn ? (
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-dim">Flip progress</span>
-                <span className="text-[11px] text-muted">
-                  {bins} / {total} bins
-                </span>
+            <div className="flex min-w-0 flex-col gap-2.5">
+              <div>
+                <div className="flex h-1.5 bg-chart">
+                  <i className="ml-auto block bg-proxy" style={{ width: `${tokenPct}%` }} />
+                </div>
+                <div className="mt-1.5 flex justify-between gap-2 text-[12px] text-muted">
+                  <span className="inline-flex min-w-0 items-center gap-1">
+                    <i className="h-2 w-2 shrink-0 bg-chart" aria-hidden="true" />
+                    <span className="truncate">{amount(solHuman, "SOL")}</span>
+                  </span>
+                  <span className="inline-flex min-w-0 items-center gap-1">
+                    <span className="truncate">{amount(tokenAmount, tokenSymbol)}</span>
+                    <i className="h-2 w-2 shrink-0 bg-proxy" aria-hidden="true" />
+                  </span>
+                </div>
               </div>
-              <div
-                role="progressbar"
-                aria-valuenow={bins}
-                aria-valuemax={total}
-                aria-valuemin={0}
-                aria-label="Flip progress"
-                className="mt-1.5"
-              >
-                <Segments filled={bins} total={total} hot={hot} className="h-2.5 w-full gap-[2px]" />
+
+              {autoOn ? (
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-dim">
+                      Flip progress
+                    </span>
+                    <span className="text-[12px] text-fg">
+                      {bins} / {total} bins
+                    </span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-valuenow={bins}
+                    aria-valuemax={total}
+                    aria-valuemin={0}
+                    aria-label="Flip progress"
+                    className="mt-1.5"
+                  >
+                    <Segments filled={bins} total={total} hot={hot} className="h-2 w-full gap-[2px]" />
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="grid grid-cols-2 gap-2">
+                <Toggle
+                  on={tpOn}
+                  disabled={!tpAvailable || busy}
+                  onClick={() => actions.onTakeProfit(!tpOn)}
+                  title={tpAvailable ? `Take profit ${tpOn ? "on" : "off"}` : "Set take profit % in Settings"}
+                  label={
+                    <>
+                      <span className="hidden tab:inline">Take profit: </span>
+                      <span className="tab:hidden">TP: </span>
+                      {tpAvailable ? (p.takeProfitEnabled === true ? `+${tpValue}%` : "off") : "set in Settings"}
+                    </>
+                  }
+                />
+                <Toggle
+                  on={slOn}
+                  disabled={!slAvailable || busy}
+                  onClick={() => actions.onStopLoss(!slOn)}
+                  title={slAvailable ? `Stop loss ${slOn ? "on" : "off"}` : "Set stop loss % in Settings"}
+                  label={
+                    <>
+                      <span className="hidden tab:inline">Stop loss: </span>
+                      <span className="tab:hidden">SL: </span>
+                      {slAvailable ? (p.stopLossEnabled === true ? `-${slValue}%` : "off") : "set in Settings"}
+                    </>
+                  }
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => setConfirmFlip(true)}
+                  disabled={busy || stale}
+                  title={stale ? "Waiting for fresh data" : undefined}
+                  className="flex-1"
+                >
+                  <ArrowLeftRight size={16} />
+                  Flip now
+                </Button>
+                <Button
+                  size="md"
+                  active={autoOn}
+                  disabled={busy}
+                  onClick={() => actions.onAuto(!autoOn)}
+                >
+                  Auto: {autoOn ? "on" : "off"}
+                </Button>
               </div>
             </div>
-          ) : null}
-
-          <div className="grid grid-cols-2 gap-2">
-            <Toggle
-              on={tpOn}
-              disabled={!tpAvailable || busy}
-              onClick={() => actions.onTakeProfit(!tpOn)}
-              title={tpAvailable ? `Take profit ${tpOn ? "on" : "off"}` : "Set take profit % in Settings"}
-              label={
-                <>
-                  <span className="hidden tab:inline">Take profit: </span>
-                  <span className="tab:hidden">TP: </span>
-                  {tpAvailable ? (p.takeProfitEnabled === true ? `+${tpValue}%` : "off") : "set in Settings"}
-                </>
-              }
-            />
-            <Toggle
-              on={slOn}
-              disabled={!slAvailable || busy}
-              onClick={() => actions.onStopLoss(!slOn)}
-              title={slAvailable ? `Stop loss ${slOn ? "on" : "off"}` : "Set stop loss % in Settings"}
-              label={
-                <>
-                  <span className="hidden tab:inline">Stop loss: </span>
-                  <span className="tab:hidden">SL: </span>
-                  {slAvailable ? (p.stopLossEnabled === true ? `-${slValue}%` : "off") : "set in Settings"}
-                </>
-              }
-            />
-          </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => setConfirmFlip(true)}
-              disabled={busy}
-              className="flex-1"
-            >
-              <ArrowLeftRight size={16} />
-              Flip now
-            </Button>
-            <Button
-              size="md"
-              active={autoOn}
-              disabled={busy}
-              onClick={() => actions.onAuto(!autoOn)}
-            >
-              Auto: {autoOn ? "on" : "off"}
-            </Button>
           </div>
 
           {extended ? (
-            <div className="border-t border-line/60 pt-2">
+            <div className="mt-3 border-t border-line/60 pt-2">
               <button
                 type="button"
                 onClick={() => setDetailsOpen((v) => !v)}
@@ -386,7 +395,9 @@ export function PositionCard({
                     <AddrButton address={p.poolAddress} head={4} tail={4} label="Copy pool address" />
                   </span>
                   <span className="text-dim">Opened</span>
-                  <span className="text-right text-fg">{p.createdAt.slice(0, 10)}</span>
+                  <span className="flex items-center justify-end text-fg">
+                    <RelativeTime iso={p.createdAt} mode="click" tone="fg" />
+                  </span>
                 </div>
               ) : null}
             </div>
@@ -421,4 +432,3 @@ export function PositionCard({
   );
 }
 
-export { solValue };

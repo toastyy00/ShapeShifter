@@ -61,12 +61,19 @@ export default function WalletsPage() {
           </span>
         }
         right={
-          <Button variant="primary" onClick={() => setAddOpen(true)}>
+          <Button variant="primary" className="desk:hidden" onClick={() => setAddOpen(true)}>
             <Plus size={16} />
             Add wallet
           </Button>
         }
       />
+
+      <div className="hidden items-center justify-end desk:flex">
+        <Button variant="primary" onClick={() => setAddOpen(true)}>
+          <Plus size={16} />
+          Add wallet
+        </Button>
+      </div>
 
       {wallets.length === 0 ? (
         <Empty>No wallets yet. Add one to get started.</Empty>

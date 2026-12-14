@@ -72,6 +72,28 @@ textarea {
   }
 }
 
+/* Compact position card (position-card-compact mockup) */
+.position-card {
+  container-type: inline-size;
+}
+.position-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: stretch;
+  gap: 20px;
+}
+.position-card-bars {
+  min-height: 96px;
+}
+@container (max-width: 700px) {
+  .position-card-body {
+    grid-template-columns: 1fr;
+  }
+  .position-card-bars {
+    min-height: 64px;
+  }
+}
+
 /* Subtle scrollbars, monochrome */
 * {
   scrollbar-width: thin;

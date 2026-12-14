@@ -670,17 +670,25 @@ export async function setupTelegram(app: App): Promise<Bot<BotContext>> {
     return;
   });
 
-  await bot.api.setMyCommands([
-    { command: "start", description: "Welcome + main menu" },
-    { command: "menu", description: "Open main menu" },
-    { command: "status", description: "Overview status" },
-    { command: "wallets", description: "Manage wallets" },
-    { command: "positions", description: "Manage positions" },
-    { command: "open", description: "Open a Bid-Ask position" },
-    { command: "config", description: "Bot settings" },
-    { command: "stop", description: "Toggle emergency stop" },
-    { command: "help", description: "Show help" },
-  ]);
+  // Command registration is cosmetic; a Telegram network hiccup must not kill
+  // the bot process (and therefore the dashboard) at startup.
+  void bot.api
+    .setMyCommands([
+      { command: "start", description: "Welcome + main menu" },
+      { command: "menu", description: "Open main menu" },
+      { command: "status", description: "Overview status" },
+      { command: "wallets", description: "Manage wallets" },
+      { command: "positions", description: "Manage positions" },
+      { command: "open", description: "Open a Bid-Ask position" },
+      { command: "config", description: "Bot settings" },
+      { command: "stop", description: "Toggle emergency stop" },
+      { command: "help", description: "Show help" },
+    ])
+    .catch((err) => {
+      app.logger.warn("Telegram command menu not set", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+    });
 
   void bot
     .start({
